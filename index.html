@@ -117,7 +117,8 @@ summary { font-weight: 600; cursor: pointer; }
   border-color: var(--btn);
   color: #ffffff;
 }
-.cal-month.has-data::after {
+.cal-month.has-data::after,
+.cal-month.has-data-partial::after {
   content: "";
   position: absolute;
   bottom: 3px;
@@ -126,10 +127,18 @@ summary { font-weight: 600; cursor: pointer; }
   width: 5px;
   height: 5px;
   border-radius: 50%;
+}
+.cal-month.has-data::after {
   background: #2f9e44;
+}
+.cal-month.has-data-partial::after {
+  background: #f59f00;
 }
 .cal-month.active.has-data::after {
   background: #ffffff;
+}
+.cal-month.active.has-data-partial::after {
+  background: #ffd43b;
 }
 .daily-fields {
   display: flex;
@@ -185,8 +194,13 @@ const SB_URL = "https://zscvzlcnzyfvstmxlhyg.supabase.co";
 const SB_KEY = "sb_publishable_zQ_aBShKPCJg_9ZVnb3QeQ_HopT5MEV";
 const sb = window.supabase.createClient(SB_URL, SB_KEY);
 const BL = { saldo: "", assoc: "899", qtd: "1", teto: "3.000,00", pct: "5" };
-const today = new Date().toLocaleDateString("en-CA");
-let S = { mes: 11, ano: 2026, data: today, meses: M.map(() => ({ ...BL })), m26: M.map(() => ({ ...BL })), hist: {} };
+const now = new Date();
+const curYear = now.getFullYear();
+const curMonth = now.getMonth();
+const today = now.toLocaleDateString("en-CA");
+const defaultYear = curYear <= 2026 ? 2026 : 2027;
+const defaultMonth = (curYear === 2026 || curYear === 2027) ? curMonth : (curYear < 2026 ? 0 : 11);
+let S = { mes: defaultMonth, ano: defaultYear, data: today, meses: M.map(() => ({ ...BL })), m26: M.map(() => ({ ...BL })), hist: {} };
 const meses = () => S.ano == 2026 ? S.m26 : S.meses;
 const num = t => { const n = parseFloat(String(t ?? "").replace(/[R$\s.]/g, "").replace(",", ".")); return isFinite(n) ? n : null; };
 const fmt = n => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -268,9 +282,11 @@ function renderCalendarWidget(container) {
     const btn = document.createElement("button");
     btn.type = "button";
     const hasData = (num(arr[mIdx]?.saldo) || 0) > 0;
+    const isPastMonth = calYear < curYear || (calYear === curYear && mIdx < curMonth);
+    const dotClass = hasData ? (isPastMonth ? " has-data" : " has-data-partial") : "";
     btn.className = "cal-month"
       + (calYear === S.ano && mIdx === S.mes ? " active" : "")
-      + (hasData ? " has-data" : "");
+      + dotClass;
     btn.textContent = name;
     btn.onclick = () => {
       S.ano = calYear;
@@ -428,15 +444,15 @@ function buildDashboardSVG(c, all, histMap, ano, dataISO) {
 
   <!-- Card superior/inferior cinza -->
   <rect x="366" y="260" width="787" height="707" rx="50" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
-  <text x="398" y="352" font-family="${fontBold}" font-size="42" font-weight="700" letter-spacing="-1.2" fill="${blue}">${esc(fmt(c.saldo))}</text>
-  <text x="398" y="384" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">arrecadação</text>
-  <text x="1122" y="352" text-anchor="end" font-family="${fontBold}" font-size="42" font-weight="700" letter-spacing="-1.2" fill="${blue}">${esc(String(c.assoc))}</text>
-  <text x="1122" y="384" text-anchor="end" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">associados</text>
+  <text x="398" y="352" font-family="${fontBold}" font-size="42" font-weight="700" letter-spacing="-2.4" fill="${blue}">${esc(fmt(c.saldo))}</text>
+  <text x="398" y="384" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-1.4" fill="${blue}">arrecadação</text>
+  <text x="1122" y="352" text-anchor="end" font-family="${fontBold}" font-size="42" font-weight="700" letter-spacing="-2.4" fill="${blue}">${esc(String(c.assoc))}</text>
+  <text x="1122" y="384" text-anchor="end" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-1.4" fill="${blue}">associados</text>
 
-  <text x="398" y="888" font-family="${fontBold}" font-size="40" font-weight="700" letter-spacing="-1.1" fill="${blue}">${esc(fmt(c.asabb))}</text>
-  <text x="398" y="918" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">ASABB</text>
-  <text x="1122" y="888" text-anchor="end" font-family="${fontBold}" font-size="40" font-weight="700" letter-spacing="-1.1" fill="${blue}">${esc(fmt(c.fen))}</text>
-  <text x="1122" y="918" text-anchor="end" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">FENADV</text>
+  <text x="398" y="888" font-family="${fontBold}" font-size="40" font-weight="700" letter-spacing="-2.2" fill="${blue}">${esc(fmt(c.asabb))}</text>
+  <text x="398" y="918" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-1.4" fill="${blue}">ASABB</text>
+  <text x="1122" y="888" text-anchor="end" font-family="${fontBold}" font-size="40" font-weight="700" letter-spacing="-2.2" fill="${blue}">${esc(fmt(c.fen))}</text>
+  <text x="1122" y="918" text-anchor="end" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-1.4" fill="${blue}">FENADV</text>
 
   <!-- Card central branco com borda em degradê -->
   <rect x="312" y="443" width="894" height="367" rx="62" fill="#ffffff" stroke="url(#centerBorderGrad)" stroke-width="4" filter="url(#cardShadow)"/>
