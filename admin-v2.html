@@ -7,7 +7,7 @@
 <title>Rateio ASABB — Administração</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Arimo:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #eef3f9;
@@ -144,13 +144,13 @@ function barPath(x, y, w, h, r) {
 }
 
 function bigFontSize(text) {
-  return text.length > 9 ? 60 : text.length > 8 ? 68 : 76;
+  return text.length > 9 ? 68 : text.length > 8 ? 76 : 84;
 }
 
 function buildDashboardSVG(c, all, histMap, ano, dataISO) {
   const blue = "#1f497d", green = "#77933c", gray = "#595959";
-  const fontBlack = "'Arial Black','Archivo Black','Roboto Black','Helvetica Neue',Arial,sans-serif";
-  const fontThin = "Arial,Arimo,'Helvetica Neue',Roboto,sans-serif";
+  const fontBold = "Arial,Arimo,'Helvetica Neue',sans-serif";
+  const fontThin = "Arial,Arimo,'Helvetica Neue',sans-serif";
   const sum = k => all.reduce((a, m) => a + m[k], 0);
   const dateBR = (dataISO || today).split("-").reverse().join("/");
 
@@ -168,7 +168,7 @@ function buildDashboardSVG(c, all, histMap, ano, dataISO) {
     return `
       <text x="375" y="${Y + 34}" text-anchor="end" font-family="${fontThin}" font-size="26" font-weight="400" letter-spacing="-0.7" fill="${gray}">${esc(y)}</text>
       ${bar}
-      <text x="${411 + w}" y="${Y + 35}" text-anchor="start" font-family="${fontBlack}" font-size="23" font-weight="900" letter-spacing="-1" fill="#254f8f">R$${esc(histMap[y])}</text>`;
+      <text x="${411 + w}" y="${Y + 35}" text-anchor="start" font-family="${fontBold}" font-size="26" font-weight="700" letter-spacing="-0.8" fill="#254f8f">R$${esc(histMap[y])}</text>`;
   }).join("");
 
   // Gráfico mensal à direita
@@ -180,9 +180,9 @@ function buildDashboardSVG(c, all, histMap, ano, dataISO) {
       const wp = m.prog / top * 114;
       const wm = m.max / top * 114;
       if (wp > 0) bars += `<path d="${barPath(874, Y, wp, 27, 10)}" fill="url(#progBarGrad)"/>`;
-      bars += `<text x="${882 + wp}" y="${Y + 22}" text-anchor="start" font-family="${fontBlack}" font-size="23" font-weight="900" letter-spacing="-1" fill="#17508a">${esc(fmt(m.prog))}</text>`;
+      bars += `<text x="${882 + wp}" y="${Y + 22}" text-anchor="start" font-family="${fontBold}" font-size="26" font-weight="700" letter-spacing="-0.8" fill="#17508a">${esc(fmt(m.prog))}</text>`;
       if (wm > 0) bars += `<path d="${barPath(874, Y + 28, wm, 27, 10)}" fill="url(#maxBarGrad)"/>`;
-      bars += `<text x="${882 + wm}" y="${Y + 50}" text-anchor="start" font-family="${fontBlack}" font-size="23" font-weight="900" letter-spacing="-1" fill="${green}">${esc(fmt(m.max))}</text>`;
+      bars += `<text x="${882 + wm}" y="${Y + 50}" text-anchor="start" font-family="${fontBold}" font-size="26" font-weight="700" letter-spacing="-0.8" fill="${green}">${esc(fmt(m.max))}</text>`;
     }
     return bars;
   }).join("");
@@ -244,42 +244,42 @@ function buildDashboardSVG(c, all, histMap, ano, dataISO) {
 
   <!-- Card superior/inferior cinza -->
   <rect x="366" y="260" width="787" height="707" rx="50" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
-  <text x="398" y="352" font-family="${fontBlack}" font-size="38" font-weight="900" letter-spacing="-1.4" fill="${blue}">${esc(fmt(c.saldo))}</text>
+  <text x="398" y="352" font-family="${fontBold}" font-size="42" font-weight="700" letter-spacing="-1.2" fill="${blue}">${esc(fmt(c.saldo))}</text>
   <text x="398" y="384" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">arrecadação</text>
-  <text x="1122" y="352" text-anchor="end" font-family="${fontBlack}" font-size="38" font-weight="900" letter-spacing="-1.4" fill="${blue}">${esc(String(c.assoc))}</text>
+  <text x="1122" y="352" text-anchor="end" font-family="${fontBold}" font-size="42" font-weight="700" letter-spacing="-1.2" fill="${blue}">${esc(String(c.assoc))}</text>
   <text x="1122" y="384" text-anchor="end" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">associados</text>
 
-  <text x="398" y="888" font-family="${fontBlack}" font-size="36" font-weight="900" letter-spacing="-1.3" fill="${blue}">${esc(fmt(c.asabb))}</text>
+  <text x="398" y="888" font-family="${fontBold}" font-size="40" font-weight="700" letter-spacing="-1.1" fill="${blue}">${esc(fmt(c.asabb))}</text>
   <text x="398" y="918" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">ASABB</text>
-  <text x="1122" y="888" text-anchor="end" font-family="${fontBlack}" font-size="36" font-weight="900" letter-spacing="-1.3" fill="${blue}">${esc(fmt(c.fen))}</text>
+  <text x="1122" y="888" text-anchor="end" font-family="${fontBold}" font-size="40" font-weight="700" letter-spacing="-1.1" fill="${blue}">${esc(fmt(c.fen))}</text>
   <text x="1122" y="918" text-anchor="end" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">FENADV</text>
 
   <!-- Card central branco com borda em degradê -->
   <rect x="312" y="443" width="894" height="367" rx="62" fill="#ffffff" stroke="url(#centerBorderGrad)" stroke-width="4" filter="url(#cardShadow)"/>
   <line x1="760" y1="443" x2="760" y2="810" stroke="url(#centerBorderGrad)" stroke-width="4"/>
 
-  <text x="534" y="640" text-anchor="middle" font-family="${fontBlack}" font-size="${bigFontSize(progStr)}" font-weight="900" letter-spacing="-3" fill="url(#progTextGrad)" filter="url(#textShadow)">${esc(progStr)}</text>
-  <text x="1006" y="640" text-anchor="middle" font-family="${fontBlack}" font-size="${bigFontSize(maxStr)}" font-weight="900" letter-spacing="-3" fill="url(#maxTextGrad)" filter="url(#textShadow)">${esc(maxStr)}</text>
+  <text x="534" y="640" text-anchor="middle" font-family="${fontBold}" font-size="${bigFontSize(progStr)}" font-weight="700" letter-spacing="-2.2" fill="url(#progTextGrad)" filter="url(#textShadow)">${esc(progStr)}</text>
+  <text x="1006" y="640" text-anchor="middle" font-family="${fontBold}" font-size="${bigFontSize(maxStr)}" font-weight="700" letter-spacing="-2.2" fill="url(#maxTextGrad)" filter="url(#textShadow)">${esc(maxStr)}</text>
   <text x="534" y="683" text-anchor="middle" font-family="${fontThin}" font-size="31" font-weight="700" letter-spacing="-0.8" fill="#376092">alíquota progressiva</text>
   <text x="1006" y="683" text-anchor="middle" font-family="${fontThin}" font-size="31" font-weight="700" letter-spacing="-0.8" fill="${green}">alíquota máxima</text>
-  <text x="540" y="737" text-anchor="middle" font-family="${fontBlack}" font-size="31" font-weight="900" letter-spacing="-1.1" fill="#0081ab">${esc(aliqStr)}</text>
+  <text x="540" y="737" text-anchor="middle" font-family="${fontBold}" font-size="31" font-weight="700" letter-spacing="-1.1" fill="#0081ab">${esc(aliqStr)}</text>
 
   <!-- Card Acumulado -->
   <rect x="307" y="1000" width="483" height="231" rx="32" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
   <text x="549" y="1037" text-anchor="middle" font-family="${fontThin}" font-size="30" font-weight="400" letter-spacing="-0.7" fill="${gray}">Acumulado ${ano}</text>
   <rect x="307" y="1136" width="483" height="2" fill="url(#acumLineGrad)"/>
   <text x="322" y="1077" font-family="${fontThin}" font-size="31" font-weight="400" letter-spacing="-0.7" fill="${blue}">ASABB</text>
-  <text x="322" y="1111" font-family="${fontBlack}" font-size="30" font-weight="900" letter-spacing="-1.1" fill="${blue}">${esc(fmt(sum("asabb")))}</text>
+  <text x="322" y="1111" font-family="${fontBold}" font-size="33" font-weight="700" letter-spacing="-0.9" fill="${blue}">${esc(fmt(sum("asabb")))}</text>
   <text x="774" y="1077" text-anchor="end" font-family="${fontThin}" font-size="31" font-weight="400" letter-spacing="-0.7" fill="${blue}">FENADV</text>
-  <text x="774" y="1111" text-anchor="end" font-family="${fontBlack}" font-size="30" font-weight="900" letter-spacing="-1.1" fill="${blue}">${esc(fmt(sum("fen")))}</text>
+  <text x="774" y="1111" text-anchor="end" font-family="${fontBold}" font-size="33" font-weight="700" letter-spacing="-0.9" fill="${blue}">${esc(fmt(sum("fen")))}</text>
   <text x="322" y="1174" font-family="${fontThin}" font-size="31" font-weight="400" letter-spacing="-0.7" fill="#25667f">Progressiva</text>
-  <text x="322" y="1208" font-family="${fontBlack}" font-size="30" font-weight="900" letter-spacing="-1.1" fill="#25667f">${esc(fmt(sum("prog")))}</text>
+  <text x="322" y="1208" font-family="${fontBold}" font-size="33" font-weight="700" letter-spacing="-0.9" fill="#25667f">${esc(fmt(sum("prog")))}</text>
   <text x="774" y="1174" text-anchor="end" font-family="${fontThin}" font-size="31" font-weight="400" letter-spacing="-0.7" fill="${green}">Máxima</text>
-  <text x="774" y="1208" text-anchor="end" font-family="${fontBlack}" font-size="30" font-weight="900" letter-spacing="-1.1" fill="${green}">${esc(fmt(sum("max")))}</text>
+  <text x="774" y="1208" text-anchor="end" font-family="${fontBold}" font-size="33" font-weight="700" letter-spacing="-0.9" fill="${green}">${esc(fmt(sum("max")))}</text>
 
   <!-- Card Residual IR (sem ícone PNG) -->
   <rect x="307" y="1252" width="484" height="171" rx="32" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
-  <text x="549" y="1322" text-anchor="middle" font-family="${fontBlack}" font-size="40" font-weight="900" letter-spacing="-1.4" fill="#376092">${esc(fmt(sum("res")))}</text>
+  <text x="549" y="1322" text-anchor="middle" font-family="${fontBold}" font-size="40" font-weight="700" letter-spacing="-1.4" fill="#376092">${esc(fmt(sum("res")))}</text>
   <text x="549" y="1358" text-anchor="middle" font-family="${fontThin}" font-size="24" font-weight="400" letter-spacing="-0.6" fill="${gray}">residual de IR a pagar em ${ano + 1}</text>
   <text x="549" y="1386" text-anchor="middle" font-family="${fontThin}" font-size="24" font-weight="400" letter-spacing="-0.6" fill="${gray}">(alíquota progressiva)</text>
 
