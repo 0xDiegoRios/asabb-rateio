@@ -249,6 +249,11 @@ let S = { mes: defaultMonth, ano: defaultYear, data: today, meses: M.map(() => (
 const meses = () => S.ano == 2026 ? S.m26 : S.meses;
 const num = t => { const n = parseFloat(String(t ?? "").replace(/[R$\s.]/g, "").replace(",", ".")); return isFinite(n) ? n : null; };
 const fmt = n => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function maskMoney(raw) {
+  const digits = String(raw ?? "").replace(/\D/g, "");
+  if (!digits) return "";
+  return fmt(parseInt(digits, 10) / 100);
+}
 
 function ir(base) {
   const b = base - 607.2;
@@ -271,8 +276,33 @@ function calc(m) {
 
 function field(box, label, value, set, type) {
   const l = document.createElement("label"); l.textContent = label;
-  const i = document.createElement("input"); i.type = type || "text"; if (!type) i.inputMode = "decimal"; i.value = value ?? "";
-  i.oninput = () => { set(i.value); update(); }; l.append(i); box.append(l); return i;
+  const i = document.createElement("input");
+  const isMoney = type === "money";
+  i.type = isMoney ? "text" : (type || "text");
+  if (isMoney) i.inputMode = "numeric";
+  else if (!type) i.inputMode = "decimal";
+  i.value = value ?? "";
+  i.oninput = () => {
+    if (isMoney) {
+      i.value = maskMoney(i.value);
+    }
+    set(i.value);
+    markDirty();
+    update();
+  };
+  i.onblur = () => {
+    if (isDirty && !$("app").hidden) {
+      save(true);
+    }
+  };
+  if (type === "date") {
+    i.onchange = () => {
+      if (isDirty && !$("app").hidden) {
+        save(true);
+      }
+    };
+  }
+  l.append(i); box.append(l); return i;
 }
 
 const $ = id => document.getElementById(id);
@@ -361,7 +391,7 @@ function form() {
   field(daily, "Saldo de rateio (R$)", m.saldo, v => {
     m.saldo = v;
     renderCalendarWidget(calBox);
-  });
+  }, "money");
   field(daily, "Associados", m.assoc, v => m.assoc = v);
 
   t.append(calBox, daily);
@@ -370,7 +400,7 @@ function form() {
   field(a, "Data exibida", S.data, v => S.data = v || today, "date");
   field(a, "% ASABB", m.pct, v => m.pct = v);
   field(a, "Qtd. FENADV", m.qtd, v => m.qtd = v);
-  field(a, "Teto FENADV", m.teto, v => m.teto = v);
+  field(a, "Teto FENADV", m.teto, v => m.teto = v, "money");
   auto = AUTO.map(([k, n, r]) => [field(a, n, m[k], v => m[k] = v), r || k]);
   Object.keys(S.hist).forEach(y => field(h, y, S.hist[y], v => S.hist[y] = v));
 }
@@ -576,7 +606,21 @@ function update() {
   $("board").innerHTML = buildDashboardSVG(c, all, H, S.ano, S.data);
 }
 
-const say = t => $("msg").textContent = t;
+function say(t, isErr = false) {
+  const el = $("msg");
+  el.textContent = t;
+  el.style.color = isErr ? "#d93025" : "";
+  el.style.fontWeight = isErr ? "700" : "";
+}
+let isDirty = false;
+let isSaving = false;
+let pendingSave = false;
+
+function markDirty() {
+  isDirty = true;
+  const btn = $("save");
+  if (btn) btn.textContent = "Salvar no banco *";
+}
 
 $("share").onclick = async () => {
   const svgEl = $("board").querySelector("svg");
@@ -615,22 +659,69 @@ async function load() {
   form(); update();
 }
 
-async function save() {
-  const ano = S.ano, mes = S.mes + 1, m = meses()[S.mes], c = calc(m), aj = {};
-  AJ.forEach(k => { if (num(m[k]) !== null) aj[k] = num(m[k]); });
-  if (m.extra) aj.extra = m.extra;
-  const row = {
-    ano, mes, saldo: num(m.saldo) || 0, associados: num(m.assoc) || 0, qtd_fenadv: num(m.qtd) || 0,
-    teto_fenadv: num(m.teto) || 0, pct_asabb: num(m.pct) || 0, ajustes: aj,
-    resultados: { asabb: c.asabb, fenadv: c.fen, base: c.base, prog: c.prog, max: c.max, res: c.res, aliq: c.aliq },
-    atualizado: new Date().toISOString()
-  };
-  let r = await sb.from("meses").upsert(row);
-  if (!r.error && num(m.saldo)) r = await sb.from("posicoes_diarias").upsert({ data: S.data, ano, mes, saldo: num(m.saldo), origem: "manual" });
-  say(r.error ? "Erro ao salvar: " + r.error.message : "Salvo em " + S.data.split("-").reverse().join("/") + ".");
+async function save(autoMode = false) {
+  if (isSaving) {
+    pendingSave = true;
+    return;
+  }
+  isSaving = true;
+  isDirty = false;
+  const btn = $("save");
+  btn.disabled = true;
+  btn.textContent = autoMode ? "Salvando automaticamente..." : "Salvando...";
+  say(autoMode ? "Salvando automaticamente..." : "Salvando no banco...");
+  try {
+    const ano = S.ano, mes = S.mes + 1, m = meses()[S.mes], c = calc(m), aj = {};
+    AJ.forEach(k => { if (num(m[k]) !== null) aj[k] = num(m[k]); });
+    if (m.extra) aj.extra = m.extra;
+    const row = {
+      ano, mes,
+      saldo: num(m.saldo) || 0,
+      associados: num(m.assoc) || 0,
+      qtd_fenadv: num(m.qtd) || 0,
+      teto_fenadv: num(m.teto) || 0,
+      pct_asabb: num(m.pct) || 0,
+      ajustes: aj,
+      resultados: { asabb: c.asabb, fenadv: c.fen, base: c.base, prog: c.prog, max: c.max, res: c.res, aliq: c.aliq },
+      atualizado: new Date().toISOString()
+    };
+    const rMes = await sb.from("meses").upsert(row, { onConflict: "ano,mes" }).select();
+    if (rMes.error) {
+      isDirty = true;
+      say("Erro ao salvar em meses: " + rMes.error.message, true);
+      btn.textContent = "Tentar salvar novamente";
+      return;
+    }
+    if (!rMes.data || rMes.data.length === 0) {
+      isDirty = true;
+      say("Bloqueado pelo Supabase (RLS): verifique a permissão de escrita do seu e-mail na tabela meses.", true);
+      btn.textContent = "Salvar no banco *";
+      return;
+    }
+    if (num(m.saldo)) {
+      const rPos = await sb.from("posicoes_diarias").upsert(
+        { data: S.data, ano, mes, saldo: num(m.saldo), origem: "manual" },
+        { onConflict: "data" }
+      );
+      if (rPos.error) {
+        say("Mês salvo, mas aviso em posicoes_diarias: " + rPos.error.message, true);
+        btn.textContent = "Salvo ✓";
+        return;
+      }
+    }
+    btn.textContent = autoMode ? "Salvo automaticamente ✓" : "Salvo ✓";
+    say((autoMode ? "Salvo automaticamente em " : "Salvo com sucesso em ") + S.data.split("-").reverse().join("/") + ".");
+  } finally {
+    isSaving = false;
+    btn.disabled = false;
+    if (pendingSave) {
+      pendingSave = false;
+      save(true);
+    }
+  }
 }
 
-$("save").onclick = save;
+$("save").onclick = () => save(false);
 async function enter() { $("login").hidden = true; $("app").hidden = false; await load(); }
 $("go").onclick = async () => {
   const { error } = await sb.auth.signInWithPassword({ email: $("em").value.trim(), password: $("pw").value });
