@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Rateio ASABB — Administração</title>
+<style>
+:root {
+  --bg: #eef3f9;
+  --card: #ffffff;
+  --ink: #14263f;
+  --line: #c5d3e6;
+  --btn: #1f4a7d;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    --bg: #0a1a33;
+    --card: #132f57;
+    --ink: #ffffff;
+    --line: #35578a;
+    --btn: #2f6db5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme=dark] {
+  --bg: #0a1a33;
+  --card: #132f57;
+  --ink: #ffffff;
+  --line: #35578a;
+  --btn: #2f6db5;
+  color-scheme: dark;
+}
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px system-ui, sans-serif; }
+main { max-width: 560px; margin: auto; padding: 16px; }
+section, details { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+.g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+label { font-size: 13px; display: block; }
+input, select { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; }
+select option { color: #000; }
+button { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--btn); color: #fff; font: 600 16px system-ui; margin-bottom: 10px; cursor: pointer; }
+#board { border-radius: 16px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(10, 26, 51, 0.18); }
+#board svg { display: block; width: 100%; height: auto; }
+summary { font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h2>Rateio ASABB (Admin)</h2>
+  <section id="login">
+    <div class="g">
+      <label>E-mail<input id="em" type="email" autocomplete="username"></label>
+      <label>Senha<input id="pw" type="password" autocomplete="current-password"></label>
+    </div>
+    <button id="go" style="margin-top:10px">Entrar</button>
+  </section>
+  <div id="app" hidden>
+    <section><div class="g" id="top"></div></section>
+    <details><summary>Ajustes manuais (vazio = automático)</summary><div class="g" id="adj"></div></details>
+    <details><summary>Histórico anual</summary><div class="g" id="hist"></div></details>
+    <div id="board"></div>
+    <button id="save">Salvar no banco</button>
+    <button id="share">Compartilhar ou salvar imagem (PNG)</button>
+    <p id="msg" role="status"></p>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const M = "Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez".split(" ");
+const SB_URL = "https://zscvzlcnzyfvstmxlhyg.supabase.co";
+const SB_KEY = "sb_publishable_zQ_aBShKPCJg_9ZVnb3QeQ_HopT5MEV";
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+const BL = { saldo: "", assoc: "899", qtd: "1", teto: "3.000,00", pct: "5" };
+const today = new Date().toLocaleDateString("en-CA");
+let S = { mes: 11, ano: 2026, data: today, meses: M.map(() => ({ ...BL })), m26: M.map(() => ({ ...BL })), hist: {} };
+const meses = () => S.ano == 2026 ? S.m26 : S.meses;
+const num = t => { const n = parseFloat(String(t ?? "").replace(/[R$\s.]/g, "").replace(",", ".")); return isFinite(n) ? n : null; };
+const fmt = n => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function ir(base) {
+  const b = base - 607.2;
+  const imp = b <= 2428.8 ? 0 : b <= 2826.65 ? b * 0.075 - 182.16 : b <= 3751.05 ? b * 0.15 - 394.16 : b <= 4664.68 ? b * 0.225 - 675.49 : b * 0.275 - 908.73;
+  const red = base <= 5000 ? imp : base <= 7350 ? Math.max(0, 978.62 - base * 0.133145) : 0;
+  return Math.max(0, imp - Math.min(imp, red));
+}
+
+function calc(m) {
+  const saldo = num(m.saldo) || 0, assoc = num(m.assoc) || 0, qtd = num(m.qtd) || 0;
+  const o = (k, auto) => num(m[k]) ?? auto;
+  const asabb = o("asabb", saldo * (num(m.pct) || 0) / 100 + (m.extra || 0));
+  const fen = o("fenadv", saldo && qtd && assoc ? Math.min((saldo - asabb) / (assoc + qtd), num(m.teto) ?? 3000) : 0);
+  const base = o("base", saldo && assoc ? (saldo - asabb - fen) / assoc : 0);
+  const imposto = base ? ir(base) : 0;
+  const prog = o("prog", base - imposto), max = o("max", base ? base * 0.725 + (S.ano == 2027 ? 0.01 : 0) : 0);
+  const res = o("res", (base - max) - imposto);
+  return { saldo, assoc, asabb, fen, base, prog, max, res, aliq: num(m.aliq) ?? (base ? imposto / base * 100 : 0) };
+}
+
+function field(box, label, value, set, type) {
+  const l = document.createElement("label"); l.textContent = label;
+  const i = document.createElement("input"); i.type = type || "text"; if (!type) i.inputMode = "decimal"; i.value = value ?? "";
+  i.oninput = () => { set(i.value); update(); }; l.append(i); box.append(l); return i;
+}
+
+const $ = id => document.getElementById(id);
+const AUTO = [["asabb", "ASABB"], ["fenadv", "FENADV", "fen"], ["base", "Valor base"], ["prog", "Progressiva"], ["max", "Máxima"], ["res", "IR residual"]];
+let auto = [];
+
+function form() {
+  const m = meses()[S.mes], t = $("top"), a = $("adj"), h = $("hist");
+  t.textContent = a.textContent = h.textContent = "";
+  const l = document.createElement("label"); l.textContent = "Mês";
+  const s = document.createElement("select");
+  [2026, 2027].forEach(y => M.forEach((n, i) => s.add(new Option(n + "/" + y, y + "-" + i))));
+  s.value = S.ano + "-" + S.mes;
+  s.onchange = () => { [S.ano, S.mes] = s.value.split("-").map(Number); form(); update(); };
+  l.append(s); t.append(l);
+  field(t, "Data", S.data, v => S.data = v, "date");
+  field(t, "Saldo de rateio (R$)", m.saldo, v => m.saldo = v);
+  field(t, "Associados", m.assoc, v => m.assoc = v);
+  field(a, "% ASABB", m.pct, v => m.pct = v);
+  field(a, "Qtd. FENADV", m.qtd, v => m.qtd = v);
+  field(a, "Teto FENADV", m.teto, v => m.teto = v);
+  auto = AUTO.map(([k, n, r]) => [field(a, n, m[k], v => m[k] = v), r || k]);
+  Object.keys(S.hist).forEach(y => field(h, y, S.hist[y], v => S.hist[y] = v));
+}
+
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+function barPath(x, y, w, h, r) {
+  if (w <= 0) return "";
+  const rad = Math.min(r, w, h / 2);
+  return `M${x},${y} H${x + w - rad} Q${x + w},${y} ${x + w},${y + rad} V${y + h - rad} Q${x + w},${y + h} ${x + w - rad},${y + h} H${x} Z`;
+}
+
+function bigFontSize(text) {
+  return text.length > 9 ? 70 : text.length > 8 ? 78 : 86;
+}
+
+function buildDashboardSVG(c, all, histMap, ano, dataISO) {
+  const blue = "#1f497d", green = "#77933c", gray = "#595959";
+  const fontMain = "Carlito,Calibri,Roboto,Arial,sans-serif";
+  const sum = k => all.reduce((a, m) => a + m[k], 0);
+  const dateBR = (dataISO || today).split("-").reverse().join("/");
+
+  const progStr = fmt(c.prog);
+  const maxStr = fmt(c.max);
+  const aliqStr = c.aliq ? fmt(c.aliq) + "%" : "0%";
+
+  // Histórico de arrecadação (top 6 anos mais recentes)
+  const ys = Object.keys(histMap).sort((a, b) => b - a).slice(0, 6);
+  const hm = Math.max(...ys.map(y => num(histMap[y]) || 0), 1);
+  const histRows = ys.map((y, i) => {
+    const Y = 1509 + i * 56;
+    const w = (num(histMap[y]) || 0) / hm * 127;
+    const bar = w > 0 ? `<path d="${barPath(399, Y, w, 50, 14)}" fill="url(#histBarGrad)"/>` : "";
+    return `
+      <text x="375" y="${Y + 34}" text-anchor="end" font-family="${fontMain}" font-size="27" font-weight="400" fill="${gray}">${esc(y)}</text>
+      ${bar}
+      <text x="${413 + w}" y="${Y + 36}" text-anchor="start" font-family="${fontMain}" font-size="28" font-weight="700" fill="#254f8f">R$${esc(histMap[y])}</text>`;
+  }).join("");
+
+  // Gráfico mensal à direita
+  const top = Math.max(1, ...all.map(m => m.prog));
+  const monthRows = all.map((m, i) => {
+    const Y = 1058 + i * 67.8;
+    let bars = `<text x="860" y="${Y + 34}" text-anchor="end" font-family="${fontMain}" font-size="22" font-weight="400" fill="${gray}">${M[i].toUpperCase()}</text>`;
+    if (m.prog) {
+      const wp = m.prog / top * 114;
+      const wm = m.max / top * 114;
+      if (wp > 0) bars += `<path d="${barPath(874, Y, wp, 27, 10)}" fill="url(#progBarGrad)"/>`;
+      bars += `<text x="${882 + wp}" y="${Y + 23}" text-anchor="start" font-family="${fontMain}" font-size="27" font-weight="700" fill="#17508a">${esc(fmt(m.prog))}</text>`;
+      if (wm > 0) bars += `<path d="${barPath(874, Y + 28, wm, 27, 10)}" fill="url(#maxBarGrad)"/>`;
+      bars += `<text x="${882 + wm}" y="${Y + 51}" text-anchor="start" font-family="${fontMain}" font-size="27" font-weight="700" fill="${green}">${esc(fmt(m.max))}</text>`;
+    }
+    return bars;
+  }).join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 231 1182 1676" width="1182" height="1676" role="img" aria-label="Dashboard Rateio ASABB ${ano}">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="231" x2="0" y2="1907" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1f497d"/>
+      <stop offset="100%" stop-color="#5081bd"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c4c4c4"/>
+      <stop offset="20%" stop-color="#e6e6e6"/>
+      <stop offset="80%" stop-color="#e6e6e6"/>
+      <stop offset="100%" stop-color="#c4c4c4"/>
+    </linearGradient>
+    <linearGradient id="centerBorderGrad" x1="0" y1="443" x2="0" y2="810" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#558ed5"/>
+      <stop offset="100%" stop-color="#00b050"/>
+    </linearGradient>
+    <linearGradient id="progTextGrad" x1="364" y1="0" x2="704" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#17375e"/>
+      <stop offset="100%" stop-color="#31859c"/>
+    </linearGradient>
+    <linearGradient id="maxTextGrad" x1="836" y1="0" x2="1176" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#77933c"/>
+      <stop offset="100%" stop-color="#92d050"/>
+    </linearGradient>
+    <linearGradient id="acumLineGrad" x1="307" y1="0" x2="790" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00b050"/>
+      <stop offset="100%" stop-color="#31859c"/>
+    </linearGradient>
+    <linearGradient id="histBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#376092"/>
+      <stop offset="100%" stop-color="#558ed5"/>
+    </linearGradient>
+    <linearGradient id="progBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#376092"/>
+      <stop offset="100%" stop-color="#31859c"/>
+    </linearGradient>
+    <linearGradient id="maxBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#77933c"/>
+      <stop offset="100%" stop-color="#92d050"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000000" flood-opacity="0.32"/>
+    </filter>
+    <filter id="textShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="3" dy="3" stdDeviation="0.5" flood-color="#222222" flood-opacity="0.7"/>
+    </filter>
+  </defs>
+
+  <!-- Fundo principal -->
+  <rect x="100" y="231" width="1182" height="1676" fill="url(#bgGrad)"/>
+
+  <!-- LOGO ASABB (100% vetorial — substitua este grupo pelo seu SVG vetorizado quando quiser) -->
+  <g id="logo-asabb">
+    <text x="206" y="400" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="46" font-weight="900" font-style="italic" letter-spacing="-1">
+      <tspan fill="#ffffff">ASA</tspan><tspan fill="#f8d117">BB</tspan>
+    </text>
+    <rect x="138" y="410" width="136" height="3" rx="1.5" fill="#f8d117" opacity="0.85"/>
+  </g>
+  <text x="206" y="452" text-anchor="middle" font-family="${fontMain}" font-size="26" font-weight="700" fill="#ffffff">${esc(dateBR)}</text>
+
+  <!-- Card superior/inferior cinza -->
+  <rect x="366" y="260" width="787" height="707" rx="50" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
+  <text x="398" y="352" font-family="${fontMain}" font-size="44" font-weight="700" fill="${blue}">${esc(fmt(c.saldo))}</text>
+  <text x="398" y="384" font-family="${fontMain}" font-size="26" font-weight="400" fill="${blue}">arrecadação</text>
+  <text x="1122" y="352" text-anchor="end" font-family="${fontMain}" font-size="44" font-weight="700" fill="${blue}">${esc(String(c.assoc))}</text>
+  <text x="1122" y="384" text-anchor="end" font-family="${fontMain}" font-size="26" font-weight="400" fill="${blue}">associados</text>
+
+  <text x="398" y="888" font-family="${fontMain}" font-size="42" font-weight="700" fill="${blue}">${esc(fmt(c.asabb))}</text>
+  <text x="398" y="918" font-family="${fontMain}" font-size="26" font-weight="400" fill="${blue}">ASABB</text>
+  <text x="1122" y="888" text-anchor="end" font-family="${fontMain}" font-size="42" font-weight="700" fill="${blue}">${esc(fmt(c.fen))}</text>
+  <text x="1122" y="918" text-anchor="end" font-family="${fontMain}" font-size="26" font-weight="400" fill="${blue}">FENADV</text>
+
+  <!-- Card central branco com borda em degradê -->
+  <rect x="312" y="443" width="894" height="367" rx="62" fill="#ffffff" stroke="url(#centerBorderGrad)" stroke-width="4" filter="url(#cardShadow)"/>
+  <line x1="760" y1="443" x2="760" y2="810" stroke="url(#centerBorderGrad)" stroke-width="4"/>
+
+  <text x="534" y="642" text-anchor="middle" font-family="Arial,sans-serif" font-size="${bigFontSize(progStr)}" font-weight="800" fill="url(#progTextGrad)" filter="url(#textShadow)">${esc(progStr)}</text>
+  <text x="1006" y="642" text-anchor="middle" font-family="Arial,sans-serif" font-size="${bigFontSize(maxStr)}" font-weight="800" fill="url(#maxTextGrad)" filter="url(#textShadow)">${esc(maxStr)}</text>
+  <text x="534" y="683" text-anchor="middle" font-family="${fontMain}" font-size="33" font-weight="700" fill="#376092">alíquota progressiva</text>
+  <text x="1006" y="683" text-anchor="middle" font-family="${fontMain}" font-size="33" font-weight="700" fill="${green}">alíquota máxima</text>
+  <text x="540" y="737" text-anchor="middle" font-family="${fontMain}" font-size="34" font-weight="700" fill="#0081ab">${esc(aliqStr)}</text>
+
+  <!-- Card Acumulado -->
+  <rect x="307" y="1000" width="483" height="231" rx="32" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
+  <text x="549" y="1037" text-anchor="middle" font-family="${fontMain}" font-size="31" font-weight="400" fill="${gray}">Acumulado ${ano}</text>
+  <rect x="307" y="1136" width="483" height="2" fill="url(#acumLineGrad)"/>
+  <text x="322" y="1078" font-family="${fontMain}" font-size="34" font-weight="400" fill="${blue}">ASABB</text>
+  <text x="322" y="1110" font-family="${fontMain}" font-size="34" font-weight="700" fill="${blue}">${esc(fmt(sum("asabb")))}</text>
+  <text x="774" y="1081" text-anchor="end" font-family="${fontMain}" font-size="34" font-weight="400" fill="${blue}">FENADV</text>
+  <text x="774" y="1113" text-anchor="end" font-family="${fontMain}" font-size="34" font-weight="700" fill="${blue}">${esc(fmt(sum("fen")))}</text>
+  <text x="322" y="1175" font-family="${fontMain}" font-size="34" font-weight="400" fill="#25667f">Progressiva</text>
+  <text x="322" y="1207" font-family="${fontMain}" font-size="34" font-weight="700" fill="#25667f">${esc(fmt(sum("prog")))}</text>
+  <text x="774" y="1175" text-anchor="end" font-family="${fontMain}" font-size="34" font-weight="400" fill="${green}">Máxima</text>
+  <text x="774" y="1207" text-anchor="end" font-family="${fontMain}" font-size="34" font-weight="700" fill="${green}">${esc(fmt(sum("max")))}</text>
+
+  <!-- Card Residual IR (sem ícone PNG) -->
+  <rect x="307" y="1252" width="484" height="171" rx="32" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
+  <text x="549" y="1322" text-anchor="middle" font-family="${fontMain}" font-size="44" font-weight="700" fill="#376092">${esc(fmt(sum("res")))}</text>
+  <text x="549" y="1358" text-anchor="middle" font-family="${fontMain}" font-size="25" font-weight="400" fill="${gray}">residual de IR a pagar em ${ano + 1}</text>
+  <text x="549" y="1386" text-anchor="middle" font-family="${fontMain}" font-size="25" font-weight="400" fill="${gray}">(alíquota progressiva)</text>
+
+  <!-- Card Histórico de arrecadação -->
+  <rect x="307" y="1444" width="483" height="424" rx="28" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
+  <text x="556" y="1487" text-anchor="middle" font-family="${fontMain}" font-size="31" font-weight="400" fill="${gray}">Histórico de arrecadação</text>
+  ${histRows}
+
+  <!-- Card Comparativo Mensal -->
+  <rect x="803" y="1002" width="399" height="866" rx="28" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
+  <rect x="866" y="1028" width="12" height="12" rx="3" fill="#31859c"/>
+  <text x="883" y="1041" font-family="${fontMain}" font-size="23" font-weight="400" fill="${gray}">Progressiva</text>
+  <rect x="1047" y="1028" width="12" height="12" rx="3" fill="#92d050"/>
+  <text x="1064" y="1041" font-family="${fontMain}" font-size="23" font-weight="400" fill="${gray}">Máxima</text>
+  ${monthRows}
+</svg>`;
+}
+
+function svgToPngBlob(svgEl) {
+  return new Promise((resolve, reject) => {
+    const xml = new XMLSerializer().serializeToString(svgEl);
+    const svgBlob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1182;
+      canvas.height = 1676;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 1182, 1676);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error("Falha ao gerar PNG")), "image/png");
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Falha ao converter SVG"));
+    };
+    img.src = url;
+  });
+}
+
+
+function update() {
+  const all = meses().map(calc);
+  const c = all[S.mes];
+  auto.forEach(([i, k]) => i.placeholder = fmt(c[k]));
+  const H = { ...S.hist, 2026: fmt(S.m26.reduce((a, m) => a + (num(m.saldo) || 0), 0)) };
+  if (S.ano == 2027) H[2027] = fmt(all.reduce((a, m) => a + m.saldo, 0));
+  $("board").innerHTML = buildDashboardSVG(c, all, H, S.ano, S.data);
+}
+
+const say = t => $("msg").textContent = t;
+
+$("share").onclick = async () => {
+  const svgEl = $("board").querySelector("svg");
+  if (!svgEl) return;
+  try {
+    const b = await svgToPngBlob(svgEl);
+    const name = `rateio-asabb-${S.data}.png`;
+    const file = new File([b], name, { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    say("Imagem PNG baixada.");
+  } catch (e) {
+    say("Erro ao gerar imagem: " + e.message);
+  }
+};
+
+const AJ = ["asabb", "fenadv", "base", "prog", "max", "res", "aliq"];
+async function load() {
+  const { data: rows, error } = await sb.from("meses").select("*");
+  if (error) return say("Erro ao ler: " + error.message);
+  rows.forEach(r => {
+    const m = (r.ano == 2026 ? S.m26 : S.meses)[r.mes - 1];
+    if (!m) return;
+    AJ.forEach(k => delete m[k]); delete m.extra;
+    Object.assign(m, { saldo: fmt(+r.saldo), assoc: String(r.associados), qtd: String(r.qtd_fenadv), teto: fmt(+r.teto_fenadv), pct: String(+r.pct_asabb) });
+    Object.entries(r.ajustes || {}).forEach(([k, v]) => m[k] = k == "extra" ? v : fmt(+v));
+  });
+  const { data: hs } = await sb.from("historico_anual").select("*");
+  (hs || []).forEach(r => S.hist[r.ano] = fmt(+r.arrecadacao));
+  form(); update();
+}
+
+async function save() {
+  const ano = S.ano, mes = S.mes + 1, m = meses()[S.mes], c = calc(m), aj = {};
+  AJ.forEach(k => { if (num(m[k]) !== null) aj[k] = num(m[k]); });
+  if (m.extra) aj.extra = m.extra;
+  const row = {
+    ano, mes, saldo: num(m.saldo) || 0, associados: num(m.assoc) || 0, qtd_fenadv: num(m.qtd) || 0,
+    teto_fenadv: num(m.teto) || 0, pct_asabb: num(m.pct) || 0, ajustes: aj,
+    resultados: { asabb: c.asabb, fenadv: c.fen, base: c.base, prog: c.prog, max: c.max, res: c.res, aliq: c.aliq },
+    atualizado: new Date().toISOString()
+  };
+  let r = await sb.from("meses").upsert(row);
+  if (!r.error && num(m.saldo)) r = await sb.from("posicoes_diarias").upsert({ data: S.data, ano, mes, saldo: num(m.saldo), origem: "manual" });
+  say(r.error ? "Erro ao salvar: " + r.error.message : "Salvo em " + S.data.split("-").reverse().join("/") + ".");
+}
+
+$("save").onclick = save;
+async function enter() { $("login").hidden = true; $("app").hidden = false; await load(); }
+$("go").onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({ email: $("em").value.trim(), password: $("pw").value });
+  if (error) { $("go").textContent = "Dados incorretos. Tente de novo."; return; }
+  enter();
+};
+sb.auth.getSession().then(({ data }) => { if (data.session) enter(); });
+form(); update();
+</script>
+</body>
+</html>
