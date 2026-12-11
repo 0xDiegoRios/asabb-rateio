@@ -54,106 +54,73 @@ button { width: 100%; padding: 14px; border: 0; border-radius: 12px; background:
 #board svg { display: block; width: 100%; height: auto; }
 summary { font-weight: 600; cursor: pointer; }
 
-.picker-wrap {
-  position: relative;
-  flex: 1;
+.top-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+  align-items: stretch;
 }
-.picker-btn {
-  width: 100%;
-  margin-top: 4px;
+.cal-widget {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
   border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  margin-bottom: 0;
+  border-radius: 12px;
+  padding: 10px;
 }
-.picker-btn:focus-visible {
-  outline: 2px solid var(--btn);
-  outline-offset: 2px;
-}
-.picker-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 26, 51, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 1000;
-}
-.picker-backdrop[hidden] {
-  display: none;
-}
-.picker-modal {
-  width: 100%;
-  max-width: 340px;
-  background: var(--card);
-  color: var(--ink);
-  border-radius: 18px;
-  padding: 16px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
-}
-.picker-head {
+.cal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
 }
-.picker-year {
-  font-size: 18px;
+.cal-year {
+  font-size: 16px;
   font-weight: 700;
 }
-.picker-nav {
-  width: 38px;
-  height: 38px;
+.cal-nav {
+  width: 30px;
+  height: 30px;
   padding: 0;
   margin: 0;
-  border-radius: 10px;
-  background: var(--btn-sec, #dce6f4);
-  color: var(--btn-sec-ink, #14263f);
-  font-size: 20px;
+  border-radius: 8px;
+  background: var(--btn-sec);
+  color: var(--btn-sec-ink);
+  font-size: 18px;
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.picker-grid {
+.cal-nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.cal-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 5px;
 }
-.picker-month {
+.cal-month {
   position: relative;
-  padding: 12px 6px;
+  padding: 8px 2px 11px;
   margin: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
-.picker-month.active {
+.cal-month.active {
   background: var(--btn);
   border-color: var(--btn);
   color: #ffffff;
 }
-.picker-month:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-.picker-month.has-data::after {
+.cal-month.has-data::after {
   content: "";
   position: absolute;
-  bottom: 5px;
+  bottom: 3px;
   left: 50%;
   transform: translateX(-50%);
   width: 5px;
@@ -161,18 +128,33 @@ summary { font-weight: 600; cursor: pointer; }
   border-radius: 50%;
   background: #2f9e44;
 }
-.picker-month.active.has-data::after {
+.cal-month.active.has-data::after {
   background: #ffffff;
 }
-.picker-close {
-  margin-top: 12px;
-  margin-bottom: 0;
-  padding: 10px;
-  background: var(--btn-sec, #dce6f4);
-  color: var(--btn-sec-ink, #14263f);
-  font-size: 14px;
+.daily-fields {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
 }
-
+.daily-fields label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  font-weight: 600;
+}
+.daily-fields input {
+  margin-top: 6px;
+  padding: 12px 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+@media (max-width: 380px) {
+  .top-layout {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 </head>
 <body>
@@ -186,7 +168,7 @@ summary { font-weight: 600; cursor: pointer; }
     <button id="go" style="margin-top:10px">Entrar</button>
   </section>
   <div id="app" hidden>
-    <section><div class="g" id="top"></div></section>
+    <section><div class="top-layout" id="top"></div></section>
     <details><summary>Ajustes manuais (vazio = automático)</summary><div class="g" id="adj"></div></details>
     <details><summary>Histórico anual</summary><div class="g" id="hist"></div></details>
     <div id="board"></div>
@@ -195,18 +177,6 @@ summary { font-weight: 600; cursor: pointer; }
     <p id="msg" role="status"></p>
   </div>
 </main>
-
-<div id="picker-backdrop" class="picker-backdrop" hidden>
-  <div class="picker-modal" role="dialog" aria-modal="true" aria-label="Selecionar mês e ano">
-    <div class="picker-head">
-      <button id="picker-prev" class="picker-nav" type="button" aria-label="Ano anterior">‹</button>
-      <span id="picker-year" class="picker-year">2026</span>
-      <button id="picker-next" class="picker-nav" type="button" aria-label="Próximo ano">›</button>
-    </div>
-    <div id="picker-grid" class="picker-grid"></div>
-    <button id="picker-close" class="picker-close" type="button">Fechar</button>
-  </div>
-</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -250,19 +220,93 @@ const $ = id => document.getElementById(id);
 const AUTO = [["asabb", "ASABB"], ["fenadv", "FENADV", "fen"], ["base", "Valor base"], ["prog", "Progressiva"], ["max", "Máxima"], ["res", "IR residual"]];
 let auto = [];
 
+const ADMIN_YEARS = [2026, 2027];
+let calYear = S.ano;
+
+function renderCalendarWidget(container) {
+  container.textContent = "";
+  const head = document.createElement("div");
+  head.className = "cal-head";
+
+  const prev = document.createElement("button");
+  prev.type = "button";
+  prev.className = "cal-nav";
+  prev.setAttribute("aria-label", "Ano anterior");
+  prev.textContent = "‹";
+  const idx = ADMIN_YEARS.indexOf(calYear);
+  prev.disabled = idx <= 0;
+  prev.onclick = () => {
+    if (idx > 0) {
+      calYear = ADMIN_YEARS[idx - 1];
+      renderCalendarWidget(container);
+    }
+  };
+
+  const yrLabel = document.createElement("span");
+  yrLabel.className = "cal-year";
+  yrLabel.textContent = String(calYear);
+
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "cal-nav";
+  next.setAttribute("aria-label", "Próximo ano");
+  next.textContent = "›";
+  next.disabled = idx < 0 || idx >= ADMIN_YEARS.length - 1;
+  next.onclick = () => {
+    if (idx < ADMIN_YEARS.length - 1) {
+      calYear = ADMIN_YEARS[idx + 1];
+      renderCalendarWidget(container);
+    }
+  };
+
+  head.append(prev, yrLabel, next);
+
+  const grid = document.createElement("div");
+  grid.className = "cal-grid";
+  const arr = calYear === 2026 ? S.m26 : S.meses;
+  M.forEach((name, mIdx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const hasData = (num(arr[mIdx]?.saldo) || 0) > 0;
+    btn.className = "cal-month"
+      + (calYear === S.ano && mIdx === S.mes ? " active" : "")
+      + (hasData ? " has-data" : "");
+    btn.textContent = name;
+    btn.onclick = () => {
+      S.ano = calYear;
+      S.mes = mIdx;
+      form();
+      update();
+    };
+    grid.append(btn);
+  });
+
+  container.append(head, grid);
+}
+
 function form() {
   const m = meses()[S.mes], t = $("top"), a = $("adj"), h = $("hist");
   t.textContent = a.textContent = h.textContent = "";
-  const l = document.createElement("label"); l.textContent = "Competência";
-  const pb = document.createElement("button");
-  pb.type = "button";
-  pb.className = "picker-btn";
-  pb.innerHTML = `<span>${M[S.mes]} / ${S.ano}</span><span aria-hidden="true">📅</span>`;
-  pb.onclick = openAdminPicker;
-  l.append(pb); t.append(l);
-  field(t, "Data", S.data, v => S.data = v, "date");
-  field(t, "Saldo de rateio (R$)", m.saldo, v => m.saldo = v);
-  field(t, "Associados", m.assoc, v => m.assoc = v);
+  calYear = S.ano;
+
+  // Esquerda: widget de calendário já aberto
+  const calBox = document.createElement("div");
+  calBox.className = "cal-widget";
+  renderCalendarWidget(calBox);
+
+  // Direita: campos diários empilhados em simetria com o calendário
+  const daily = document.createElement("div");
+  daily.className = "daily-fields";
+  field(daily, "Saldo de rateio (R$)", m.saldo, v => {
+    m.saldo = v;
+    renderCalendarWidget(calBox);
+  });
+  field(daily, "Associados", m.assoc, v => m.assoc = v);
+
+  t.append(calBox, daily);
+
+  // Ajustes manuais (agora incluindo a Data, que por padrão sempre abre em HOJE)
+  field(a, "Data exibida", S.data, v => S.data = v || today, "date");
   field(a, "% ASABB", m.pct, v => m.pct = v);
   field(a, "Qtd. FENADV", m.qtd, v => m.qtd = v);
   field(a, "Teto FENADV", m.teto, v => m.teto = v);
@@ -304,7 +348,7 @@ function buildDashboardSVG(c, all, histMap, ano, dataISO) {
   const histRows = ys.map((y, i) => {
     const Y = 1509 + i * 56;
     const w = (num(histMap[y]) || 0) / hm * 127;
-    const bar = w > 0 ? `<path d="${barPath(399, Y, w, 50, 14)}" fill="url(#histBarGrad)"/>` : "";
+    const bar = w > 0 ? `<path d="${barPath(399, Y, w, 50, 7)}" fill="url(#histBarGrad)"/>` : "";
     return `
       <text x="375" y="${Y + 34}" text-anchor="end" font-family="${fontThin}" font-size="26" font-weight="400" letter-spacing="-0.7" fill="${gray}">${esc(y)}</text>
       ${bar}
@@ -319,9 +363,9 @@ function buildDashboardSVG(c, all, histMap, ano, dataISO) {
     if (m.prog) {
       const wp = m.prog / top * 114;
       const wm = m.max / top * 114;
-      if (wp > 0) bars += `<path d="${barPath(874, Y, wp, 27, 10)}" fill="url(#progBarGrad)"/>`;
+      if (wp > 0) bars += `<path d="${barPath(874, Y, wp, 27, 5)}" fill="url(#progBarGrad)"/>`;
       bars += `<text x="${882 + wp}" y="${Y + 22}" text-anchor="start" font-family="${fontBold}" font-size="26" font-weight="700" letter-spacing="-0.8" fill="#17508a">${esc(fmt(m.prog))}</text>`;
-      if (wm > 0) bars += `<path d="${barPath(874, Y + 28, wm, 27, 10)}" fill="url(#maxBarGrad)"/>`;
+      if (wm > 0) bars += `<path d="${barPath(874, Y + 28, wm, 27, 5)}" fill="url(#maxBarGrad)"/>`;
       bars += `<text x="${882 + wm}" y="${Y + 50}" text-anchor="start" font-family="${fontBold}" font-size="26" font-weight="700" letter-spacing="-0.8" fill="${green}">${esc(fmt(m.max))}</text>`;
     }
     return bars;
@@ -533,59 +577,6 @@ $("go").onclick = async () => {
   enter();
 };
 sb.auth.getSession().then(({ data }) => { if (data.session) enter(); });
-
-const ADMIN_YEARS = [2026, 2027];
-let adminPickerYear = S.ano;
-
-function renderAdminPicker() {
-  $("picker-year").textContent = String(adminPickerYear);
-  const idx = ADMIN_YEARS.indexOf(adminPickerYear);
-  $("picker-prev").disabled = idx <= 0;
-  $("picker-next").disabled = idx < 0 || idx >= ADMIN_YEARS.length - 1;
-  const arr = adminPickerYear === 2026 ? S.m26 : S.meses;
-
-  const grid = $("picker-grid");
-  grid.textContent = "";
-  M.forEach((name, mIdx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    const hasData = (num(arr[mIdx]?.saldo) || 0) > 0;
-    btn.className = "picker-month"
-      + (adminPickerYear === S.ano && mIdx === S.mes ? " active" : "")
-      + (hasData ? " has-data" : "");
-    btn.textContent = name;
-    btn.onclick = () => {
-      S.ano = adminPickerYear;
-      S.mes = mIdx;
-      closeAdminPicker();
-      form();
-      update();
-    };
-    grid.append(btn);
-  });
-}
-
-function openAdminPicker() {
-  adminPickerYear = S.ano;
-  renderAdminPicker();
-  $("picker-backdrop").hidden = false;
-}
-
-function closeAdminPicker() {
-  $("picker-backdrop").hidden = true;
-}
-
-$("picker-close").onclick = closeAdminPicker;
-$("picker-backdrop").onclick = e => { if (e.target === $("picker-backdrop")) closeAdminPicker(); };
-$("picker-prev").onclick = () => {
-  const idx = ADMIN_YEARS.indexOf(adminPickerYear);
-  if (idx > 0) { adminPickerYear = ADMIN_YEARS[idx - 1]; renderAdminPicker(); }
-};
-$("picker-next").onclick = () => {
-  const idx = ADMIN_YEARS.indexOf(adminPickerYear);
-  if (idx < ADMIN_YEARS.length - 1) { adminPickerYear = ADMIN_YEARS[idx + 1]; renderAdminPicker(); }
-};
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("picker-backdrop").hidden) closeAdminPicker(); });
 
 form(); update();
 </script>
