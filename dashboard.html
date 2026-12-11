@@ -392,14 +392,14 @@ function draw(c) {
     const Y = 1509 + i * 56;
     const w = (num(H[y]) || 0) / hm * 127;
     t(y, 375, Y + 34, 27, gray, "right", 400);
-    box(399, Y, w, 50, 0, grad(399, 0, 399 + w, 0, "#376092", "#558ed5"));
+    if (w > 0) box(399, Y, w, 50, [0, 14, 14, 0], grad(399, 0, 399 + w, 0, "#376092", "#558ed5"));
     t("R$" + H[y], 413 + w, Y + 36, 29, "#254f8f", "left", 700, 360 - w + 10);
   });
 
   card(803, 1002, 399, 866, 28);
-  box(866, 1028, 12, 12, 0, "#31859c");
+  box(866, 1028, 12, 12, 3, "#31859c");
   t("Progressiva", 883, 1041, 23, gray, "left", 400);
-  box(1047, 1028, 12, 12, 0, "#92d050");
+  box(1047, 1028, 12, 12, 3, "#92d050");
   t("Máxima", 1064, 1041, 23, gray, "left", 400);
   const top = Math.max(1, ...all.map(m => m.prog));
   all.forEach((m, i) => {
@@ -411,7 +411,7 @@ function draw(c) {
       [m.max, "#77933c", "#92d050", green, 28]
     ].forEach(([v, a, b, col, d]) => {
       const w = v / top * 114;
-      box(874, Y + d, w, 27, 0, grad(874, 0, 874 + w, 0, a, b));
+      if (w > 0) box(874, Y + d, w, 27, [0, 10, 10, 0], grad(874, 0, 874 + w, 0, a, b));
       t(fmt(v), 882 + w, Y + d + 23, 27, col);
     });
   });
