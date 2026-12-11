@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Rateio ASABB — Administração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Arimo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #eef3f9;
@@ -128,6 +131,8 @@ function form() {
 }
 
 
+const LOGO_PNG = "data:image/png;base64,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";
+
 function esc(s) {
   return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
@@ -139,12 +144,13 @@ function barPath(x, y, w, h, r) {
 }
 
 function bigFontSize(text) {
-  return text.length > 9 ? 70 : text.length > 8 ? 78 : 86;
+  return text.length > 9 ? 60 : text.length > 8 ? 68 : 76;
 }
 
 function buildDashboardSVG(c, all, histMap, ano, dataISO) {
   const blue = "#1f497d", green = "#77933c", gray = "#595959";
-  const fontMain = "Carlito,Calibri,Roboto,Arial,sans-serif";
+  const fontBlack = "'Arial Black','Archivo Black','Roboto Black','Helvetica Neue',Arial,sans-serif";
+  const fontThin = "Arial,Arimo,'Helvetica Neue',Roboto,sans-serif";
   const sum = k => all.reduce((a, m) => a + m[k], 0);
   const dateBR = (dataISO || today).split("-").reverse().join("/");
 
@@ -160,23 +166,23 @@ function buildDashboardSVG(c, all, histMap, ano, dataISO) {
     const w = (num(histMap[y]) || 0) / hm * 127;
     const bar = w > 0 ? `<path d="${barPath(399, Y, w, 50, 14)}" fill="url(#histBarGrad)"/>` : "";
     return `
-      <text x="375" y="${Y + 34}" text-anchor="end" font-family="${fontMain}" font-size="27" font-weight="400" fill="${gray}">${esc(y)}</text>
+      <text x="375" y="${Y + 34}" text-anchor="end" font-family="${fontThin}" font-size="26" font-weight="400" letter-spacing="-0.7" fill="${gray}">${esc(y)}</text>
       ${bar}
-      <text x="${413 + w}" y="${Y + 36}" text-anchor="start" font-family="${fontMain}" font-size="28" font-weight="700" fill="#254f8f">R$${esc(histMap[y])}</text>`;
+      <text x="${411 + w}" y="${Y + 35}" text-anchor="start" font-family="${fontBlack}" font-size="23" font-weight="900" letter-spacing="-1" fill="#254f8f">R$${esc(histMap[y])}</text>`;
   }).join("");
 
   // Gráfico mensal à direita
   const top = Math.max(1, ...all.map(m => m.prog));
   const monthRows = all.map((m, i) => {
     const Y = 1058 + i * 67.8;
-    let bars = `<text x="860" y="${Y + 34}" text-anchor="end" font-family="${fontMain}" font-size="22" font-weight="400" fill="${gray}">${M[i].toUpperCase()}</text>`;
+    let bars = `<text x="860" y="${Y + 34}" text-anchor="end" font-family="${fontThin}" font-size="21" font-weight="400" letter-spacing="-0.6" fill="${gray}">${M[i].toUpperCase()}</text>`;
     if (m.prog) {
       const wp = m.prog / top * 114;
       const wm = m.max / top * 114;
       if (wp > 0) bars += `<path d="${barPath(874, Y, wp, 27, 10)}" fill="url(#progBarGrad)"/>`;
-      bars += `<text x="${882 + wp}" y="${Y + 23}" text-anchor="start" font-family="${fontMain}" font-size="27" font-weight="700" fill="#17508a">${esc(fmt(m.prog))}</text>`;
+      bars += `<text x="${882 + wp}" y="${Y + 22}" text-anchor="start" font-family="${fontBlack}" font-size="23" font-weight="900" letter-spacing="-1" fill="#17508a">${esc(fmt(m.prog))}</text>`;
       if (wm > 0) bars += `<path d="${barPath(874, Y + 28, wm, 27, 10)}" fill="url(#maxBarGrad)"/>`;
-      bars += `<text x="${882 + wm}" y="${Y + 51}" text-anchor="start" font-family="${fontMain}" font-size="27" font-weight="700" fill="${green}">${esc(fmt(m.max))}</text>`;
+      bars += `<text x="${882 + wm}" y="${Y + 50}" text-anchor="start" font-family="${fontBlack}" font-size="23" font-weight="900" letter-spacing="-1" fill="${green}">${esc(fmt(m.max))}</text>`;
     }
     return bars;
   }).join("");
@@ -232,67 +238,62 @@ function buildDashboardSVG(c, all, histMap, ano, dataISO) {
   <!-- Fundo principal -->
   <rect x="100" y="231" width="1182" height="1676" fill="url(#bgGrad)"/>
 
-  <!-- LOGO ASABB (100% vetorial — substitua este grupo pelo seu SVG vetorizado quando quiser) -->
-  <g id="logo-asabb">
-    <text x="206" y="400" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="46" font-weight="900" font-style="italic" letter-spacing="-1">
-      <tspan fill="#ffffff">ASA</tspan><tspan fill="#f8d117">BB</tspan>
-    </text>
-    <rect x="138" y="410" width="136" height="3" rx="1.5" fill="#f8d117" opacity="0.85"/>
-  </g>
-  <text x="206" y="452" text-anchor="middle" font-family="${fontMain}" font-size="26" font-weight="700" fill="#ffffff">${esc(dateBR)}</text>
+  <!-- LOGO ASABB ORIGINAL (PNG embutido com fidelidade total) -->
+  <image href="${LOGO_PNG}" x="130" y="358" width="132" height="46" preserveAspectRatio="xMidYMid meet"/>
+  <text x="206" y="452" text-anchor="middle" font-family="${fontThin}" font-size="25" font-weight="700" letter-spacing="-0.7" fill="#ffffff">${esc(dateBR)}</text>
 
   <!-- Card superior/inferior cinza -->
   <rect x="366" y="260" width="787" height="707" rx="50" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
-  <text x="398" y="352" font-family="${fontMain}" font-size="44" font-weight="700" fill="${blue}">${esc(fmt(c.saldo))}</text>
-  <text x="398" y="384" font-family="${fontMain}" font-size="26" font-weight="400" fill="${blue}">arrecadação</text>
-  <text x="1122" y="352" text-anchor="end" font-family="${fontMain}" font-size="44" font-weight="700" fill="${blue}">${esc(String(c.assoc))}</text>
-  <text x="1122" y="384" text-anchor="end" font-family="${fontMain}" font-size="26" font-weight="400" fill="${blue}">associados</text>
+  <text x="398" y="352" font-family="${fontBlack}" font-size="38" font-weight="900" letter-spacing="-1.4" fill="${blue}">${esc(fmt(c.saldo))}</text>
+  <text x="398" y="384" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">arrecadação</text>
+  <text x="1122" y="352" text-anchor="end" font-family="${fontBlack}" font-size="38" font-weight="900" letter-spacing="-1.4" fill="${blue}">${esc(String(c.assoc))}</text>
+  <text x="1122" y="384" text-anchor="end" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">associados</text>
 
-  <text x="398" y="888" font-family="${fontMain}" font-size="42" font-weight="700" fill="${blue}">${esc(fmt(c.asabb))}</text>
-  <text x="398" y="918" font-family="${fontMain}" font-size="26" font-weight="400" fill="${blue}">ASABB</text>
-  <text x="1122" y="888" text-anchor="end" font-family="${fontMain}" font-size="42" font-weight="700" fill="${blue}">${esc(fmt(c.fen))}</text>
-  <text x="1122" y="918" text-anchor="end" font-family="${fontMain}" font-size="26" font-weight="400" fill="${blue}">FENADV</text>
+  <text x="398" y="888" font-family="${fontBlack}" font-size="36" font-weight="900" letter-spacing="-1.3" fill="${blue}">${esc(fmt(c.asabb))}</text>
+  <text x="398" y="918" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">ASABB</text>
+  <text x="1122" y="888" text-anchor="end" font-family="${fontBlack}" font-size="36" font-weight="900" letter-spacing="-1.3" fill="${blue}">${esc(fmt(c.fen))}</text>
+  <text x="1122" y="918" text-anchor="end" font-family="${fontThin}" font-size="25" font-weight="400" letter-spacing="-0.6" fill="${blue}">FENADV</text>
 
   <!-- Card central branco com borda em degradê -->
   <rect x="312" y="443" width="894" height="367" rx="62" fill="#ffffff" stroke="url(#centerBorderGrad)" stroke-width="4" filter="url(#cardShadow)"/>
   <line x1="760" y1="443" x2="760" y2="810" stroke="url(#centerBorderGrad)" stroke-width="4"/>
 
-  <text x="534" y="642" text-anchor="middle" font-family="Arial,sans-serif" font-size="${bigFontSize(progStr)}" font-weight="800" fill="url(#progTextGrad)" filter="url(#textShadow)">${esc(progStr)}</text>
-  <text x="1006" y="642" text-anchor="middle" font-family="Arial,sans-serif" font-size="${bigFontSize(maxStr)}" font-weight="800" fill="url(#maxTextGrad)" filter="url(#textShadow)">${esc(maxStr)}</text>
-  <text x="534" y="683" text-anchor="middle" font-family="${fontMain}" font-size="33" font-weight="700" fill="#376092">alíquota progressiva</text>
-  <text x="1006" y="683" text-anchor="middle" font-family="${fontMain}" font-size="33" font-weight="700" fill="${green}">alíquota máxima</text>
-  <text x="540" y="737" text-anchor="middle" font-family="${fontMain}" font-size="34" font-weight="700" fill="#0081ab">${esc(aliqStr)}</text>
+  <text x="534" y="640" text-anchor="middle" font-family="${fontBlack}" font-size="${bigFontSize(progStr)}" font-weight="900" letter-spacing="-3" fill="url(#progTextGrad)" filter="url(#textShadow)">${esc(progStr)}</text>
+  <text x="1006" y="640" text-anchor="middle" font-family="${fontBlack}" font-size="${bigFontSize(maxStr)}" font-weight="900" letter-spacing="-3" fill="url(#maxTextGrad)" filter="url(#textShadow)">${esc(maxStr)}</text>
+  <text x="534" y="683" text-anchor="middle" font-family="${fontThin}" font-size="31" font-weight="700" letter-spacing="-0.8" fill="#376092">alíquota progressiva</text>
+  <text x="1006" y="683" text-anchor="middle" font-family="${fontThin}" font-size="31" font-weight="700" letter-spacing="-0.8" fill="${green}">alíquota máxima</text>
+  <text x="540" y="737" text-anchor="middle" font-family="${fontBlack}" font-size="31" font-weight="900" letter-spacing="-1.1" fill="#0081ab">${esc(aliqStr)}</text>
 
   <!-- Card Acumulado -->
   <rect x="307" y="1000" width="483" height="231" rx="32" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
-  <text x="549" y="1037" text-anchor="middle" font-family="${fontMain}" font-size="31" font-weight="400" fill="${gray}">Acumulado ${ano}</text>
+  <text x="549" y="1037" text-anchor="middle" font-family="${fontThin}" font-size="30" font-weight="400" letter-spacing="-0.7" fill="${gray}">Acumulado ${ano}</text>
   <rect x="307" y="1136" width="483" height="2" fill="url(#acumLineGrad)"/>
-  <text x="322" y="1078" font-family="${fontMain}" font-size="34" font-weight="400" fill="${blue}">ASABB</text>
-  <text x="322" y="1110" font-family="${fontMain}" font-size="34" font-weight="700" fill="${blue}">${esc(fmt(sum("asabb")))}</text>
-  <text x="774" y="1081" text-anchor="end" font-family="${fontMain}" font-size="34" font-weight="400" fill="${blue}">FENADV</text>
-  <text x="774" y="1113" text-anchor="end" font-family="${fontMain}" font-size="34" font-weight="700" fill="${blue}">${esc(fmt(sum("fen")))}</text>
-  <text x="322" y="1175" font-family="${fontMain}" font-size="34" font-weight="400" fill="#25667f">Progressiva</text>
-  <text x="322" y="1207" font-family="${fontMain}" font-size="34" font-weight="700" fill="#25667f">${esc(fmt(sum("prog")))}</text>
-  <text x="774" y="1175" text-anchor="end" font-family="${fontMain}" font-size="34" font-weight="400" fill="${green}">Máxima</text>
-  <text x="774" y="1207" text-anchor="end" font-family="${fontMain}" font-size="34" font-weight="700" fill="${green}">${esc(fmt(sum("max")))}</text>
+  <text x="322" y="1077" font-family="${fontThin}" font-size="31" font-weight="400" letter-spacing="-0.7" fill="${blue}">ASABB</text>
+  <text x="322" y="1111" font-family="${fontBlack}" font-size="30" font-weight="900" letter-spacing="-1.1" fill="${blue}">${esc(fmt(sum("asabb")))}</text>
+  <text x="774" y="1077" text-anchor="end" font-family="${fontThin}" font-size="31" font-weight="400" letter-spacing="-0.7" fill="${blue}">FENADV</text>
+  <text x="774" y="1111" text-anchor="end" font-family="${fontBlack}" font-size="30" font-weight="900" letter-spacing="-1.1" fill="${blue}">${esc(fmt(sum("fen")))}</text>
+  <text x="322" y="1174" font-family="${fontThin}" font-size="31" font-weight="400" letter-spacing="-0.7" fill="#25667f">Progressiva</text>
+  <text x="322" y="1208" font-family="${fontBlack}" font-size="30" font-weight="900" letter-spacing="-1.1" fill="#25667f">${esc(fmt(sum("prog")))}</text>
+  <text x="774" y="1174" text-anchor="end" font-family="${fontThin}" font-size="31" font-weight="400" letter-spacing="-0.7" fill="${green}">Máxima</text>
+  <text x="774" y="1208" text-anchor="end" font-family="${fontBlack}" font-size="30" font-weight="900" letter-spacing="-1.1" fill="${green}">${esc(fmt(sum("max")))}</text>
 
   <!-- Card Residual IR (sem ícone PNG) -->
   <rect x="307" y="1252" width="484" height="171" rx="32" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
-  <text x="549" y="1322" text-anchor="middle" font-family="${fontMain}" font-size="44" font-weight="700" fill="#376092">${esc(fmt(sum("res")))}</text>
-  <text x="549" y="1358" text-anchor="middle" font-family="${fontMain}" font-size="25" font-weight="400" fill="${gray}">residual de IR a pagar em ${ano + 1}</text>
-  <text x="549" y="1386" text-anchor="middle" font-family="${fontMain}" font-size="25" font-weight="400" fill="${gray}">(alíquota progressiva)</text>
+  <text x="549" y="1322" text-anchor="middle" font-family="${fontBlack}" font-size="40" font-weight="900" letter-spacing="-1.4" fill="#376092">${esc(fmt(sum("res")))}</text>
+  <text x="549" y="1358" text-anchor="middle" font-family="${fontThin}" font-size="24" font-weight="400" letter-spacing="-0.6" fill="${gray}">residual de IR a pagar em ${ano + 1}</text>
+  <text x="549" y="1386" text-anchor="middle" font-family="${fontThin}" font-size="24" font-weight="400" letter-spacing="-0.6" fill="${gray}">(alíquota progressiva)</text>
 
   <!-- Card Histórico de arrecadação -->
   <rect x="307" y="1444" width="483" height="424" rx="28" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
-  <text x="556" y="1487" text-anchor="middle" font-family="${fontMain}" font-size="31" font-weight="400" fill="${gray}">Histórico de arrecadação</text>
+  <text x="556" y="1487" text-anchor="middle" font-family="${fontThin}" font-size="30" font-weight="400" letter-spacing="-0.7" fill="${gray}">Histórico de arrecadação</text>
   ${histRows}
 
   <!-- Card Comparativo Mensal -->
   <rect x="803" y="1002" width="399" height="866" rx="28" fill="url(#cardGrad)" filter="url(#cardShadow)"/>
   <rect x="866" y="1028" width="12" height="12" rx="3" fill="#31859c"/>
-  <text x="883" y="1041" font-family="${fontMain}" font-size="23" font-weight="400" fill="${gray}">Progressiva</text>
+  <text x="883" y="1041" font-family="${fontThin}" font-size="22" font-weight="400" letter-spacing="-0.6" fill="${gray}">Progressiva</text>
   <rect x="1047" y="1028" width="12" height="12" rx="3" fill="#92d050"/>
-  <text x="1064" y="1041" font-family="${fontMain}" font-size="23" font-weight="400" fill="${gray}">Máxima</text>
+  <text x="1064" y="1041" font-family="${fontThin}" font-size="22" font-weight="400" letter-spacing="-0.6" fill="${gray}">Máxima</text>
   ${monthRows}
 </svg>`;
 }
